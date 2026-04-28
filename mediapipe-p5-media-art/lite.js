@@ -295,8 +295,8 @@
   function primeParticles(width, height) {
     const centers = [
       [width * 0.28, height * 0.38, 176],
-      [width * 0.5, height * 0.54, 38],
-      [width * 0.68, height * 0.36, 12],
+      [width * 0.5, height * 0.54, 178],
+      [width * 0.68, height * 0.36, 180],
     ];
 
     centers.forEach(([cx, cy, hue]) => {
@@ -308,7 +308,7 @@
           cy + Math.sin(angle * 1.2) * radius,
           Math.cos(angle + Math.PI / 2) * 0.85,
           Math.sin(angle + Math.PI / 2) * 0.85,
-          hue + randomRange(-16, 16),
+          hue + randomRange(-3, 4),
           randomRange(42, 92),
           randomRange(0.8, 2.6),
         );
@@ -361,7 +361,7 @@
 
   function emitFromHand(width, height, frame) {
     const amount = Math.max(1, Math.floor(state.density / 12));
-    const hue = state.hue + Math.sin(frame * 0.03) * 10;
+    const hue = state.hue + Math.sin(frame * 0.03) * 2;
     const thumbX = hand.x[4] * width;
     const thumbY = hand.y[4] * height;
     const indexX = hand.x[8] * width;
@@ -382,7 +382,7 @@
           y + randomRange(-5, 5),
           vx * randomRange(0.025, 0.08) + randomRange(-0.6, 0.6),
           vy * randomRange(0.025, 0.08) + randomRange(-0.6, 0.6),
-          hue + order * 8 + randomRange(-10, 10),
+          hue + order + randomRange(-2, 3),
           randomRange(34, 74),
           randomRange(0.8, 2.6),
         );
@@ -391,7 +391,7 @@
 
     if (state.mode === "ring" || pinch < Math.min(width, height) * 0.1) {
       if (frame % (pinch < Math.min(width, height) * 0.1 ? 7 : 16) === 0) {
-        addRing((thumbX + indexX) * 0.5, (thumbY + indexY) * 0.5, pinch < 70 ? 12 : hue + 22, 18);
+        addRing((thumbX + indexX) * 0.5, (thumbY + indexY) * 0.5, pinch < 70 ? 180 : hue + 3, 18);
       }
     }
   }
@@ -486,12 +486,12 @@
   function drawRibbons(ctx, frame, width, height) {
     const centers = [
       [width * 0.26, height * 0.38, width * 0.18, height * 0.14, 176],
-      [width * 0.52, height * 0.52, width * 0.22, height * 0.16, 38],
-      [width * 0.68, height * 0.34, width * 0.22, height * 0.13, 12],
+      [width * 0.52, height * 0.52, width * 0.22, height * 0.16, 178],
+      [width * 0.68, height * 0.34, width * 0.22, height * 0.13, 180],
     ];
     ctx.globalCompositeOperation = "lighter";
     centers.forEach(([cx, cy, rx, ry, hue], index) => {
-      ctx.strokeStyle = `hsla(${hue}, 74%, 62%, 0.16)`;
+      ctx.strokeStyle = `hsla(${hue}, 66%, 62%, 0.16)`;
       ctx.lineWidth = 2.2;
       ctx.beginPath();
       for (let i = 0; i <= 48; i += 1) {
@@ -540,7 +540,7 @@
     });
 
     for (let i = 0; i < HAND_POINTS; i += 1) {
-      ctx.fillStyle = TIP_INDEXES.includes(i) ? "#ef5f44" : "#e8eef0";
+      ctx.fillStyle = TIP_INDEXES.includes(i) ? "#6ce5da" : "#e8eef0";
       ctx.beginPath();
       ctx.arc(hand.x[i] * width, hand.y[i] * height, TIP_INDEXES.includes(i) ? 2.8 : 1.8, 0, Math.PI * 2);
       ctx.fill();

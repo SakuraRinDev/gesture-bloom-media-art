@@ -258,7 +258,7 @@
         hands.forEach((hand, handIndex) => {
           const points = hand.landmarks.map((landmark) => mapLandmark(p, landmark));
           const previous = previousHands[handIndex] || [];
-          const hue = getHueFromHex(state.color) + handIndex * 22 + Math.sin(p.frameCount * 0.018) * 16;
+          const hue = getHueFromHex(state.color) + handIndex * 3 + Math.sin(p.frameCount * 0.018) * 2;
 
           drawHandSkeleton(p, points, hue, hand.synthetic);
           drawMotionTrail(p, trails[handIndex], points[8], hue);
@@ -303,9 +303,9 @@
 
   function primeArtwork(p, particles, rings) {
     const centers = [
-      { x: p.width * 0.2, y: p.height * 0.34, hue: 178, radius: 0.2 },
-      { x: p.width * 0.42, y: p.height * 0.58, hue: 38, radius: 0.22 },
-      { x: p.width * 0.64, y: p.height * 0.36, hue: 12, radius: 0.24 },
+      { x: p.width * 0.2, y: p.height * 0.34, hue: 176, radius: 0.2 },
+      { x: p.width * 0.42, y: p.height * 0.58, hue: 178, radius: 0.22 },
+      { x: p.width * 0.64, y: p.height * 0.36, hue: 180, radius: 0.24 },
     ];
 
     centers.forEach((center, centerIndex) => {
@@ -334,7 +334,7 @@
           life: p.random(42, 128),
           maxLife: 128,
           size: p.random(0.8, 3.8),
-          hue: center.hue + p.random(-20, 24),
+          hue: center.hue + p.random(-3, 4),
           sat: p.random(54, 86),
           bright: p.random(76, 100),
           force: p.random(0.7, 1.7),
@@ -346,9 +346,9 @@
   function drawAmbientBloom(p, shift) {
     const time = p.frameCount * 0.012;
     const ribbons = [
-      { cx: p.width * 0.22, cy: p.height * 0.38, rx: p.width * 0.2, ry: p.height * 0.18, hue: 178 },
-      { cx: p.width * 0.45, cy: p.height * 0.58, rx: p.width * 0.23, ry: p.height * 0.2, hue: 38 },
-      { cx: p.width * 0.68, cy: p.height * 0.34, rx: p.width * 0.3, ry: p.height * 0.16, hue: 12 },
+      { cx: p.width * 0.22, cy: p.height * 0.38, rx: p.width * 0.2, ry: p.height * 0.18, hue: 176 },
+      { cx: p.width * 0.45, cy: p.height * 0.58, rx: p.width * 0.23, ry: p.height * 0.2, hue: 178 },
+      { cx: p.width * 0.68, cy: p.height * 0.34, rx: p.width * 0.3, ry: p.height * 0.16, hue: 180 },
     ];
 
     p.push();
@@ -356,7 +356,7 @@
     ribbons.forEach((ribbon, ribbonIndex) => {
       for (let lane = 0; lane < 3; lane += 1) {
         p.noFill();
-        p.stroke(ribbon.hue + lane * 8 + Math.sin(time + ribbonIndex) * 12, 72, 96, 0.13);
+        p.stroke(ribbon.hue + lane * 2 + Math.sin(time + ribbonIndex) * 2, 56, 96, 0.13);
         p.strokeWeight(1.8 + lane * 2.2);
         p.beginShape();
         for (let i = 0; i <= 96; i += 1) {
@@ -386,9 +386,9 @@
     }
 
     const anchors = [
-      { x: 0.28, y: 0.42, hue: 178 },
-      { x: 0.46, y: 0.58, hue: 38 },
-      { x: 0.66, y: 0.35, hue: 12 },
+      { x: 0.28, y: 0.42, hue: 176 },
+      { x: 0.46, y: 0.58, hue: 178 },
+      { x: 0.66, y: 0.35, hue: 180 },
     ];
 
     anchors.forEach((anchor, anchorIndex) => {
@@ -407,7 +407,7 @@
           life: p.random(40, 88),
           maxLife: 88,
           size: p.random(0.7, 2.6),
-          hue: anchor.hue + anchorIndex * 4 + p.random(-18, 18),
+          hue: anchor.hue + p.random(-3, 4),
           sat: p.random(54, 82),
           bright: p.random(72, 98),
           force: p.random(0.55, 1.35),
@@ -488,7 +488,7 @@
     points.forEach((point, index) => {
       const fingertip = [4, 8, 12, 16, 20].includes(index);
       p.noStroke();
-      p.fill(hue + (fingertip ? 16 : 0), fingertip ? 68 : 42, 96, synthetic ? 0.42 : 0.76);
+      p.fill(hue + (fingertip ? 2 : 0), fingertip ? 58 : 36, 96, synthetic ? 0.42 : 0.76);
       p.circle(point.x, point.y, fingertip ? 11 : 7);
     });
     p.pop();
@@ -508,7 +508,7 @@
     p.noFill();
     for (let i = 1; i < trail.length; i += 1) {
       const alpha = i / trail.length;
-      p.stroke(hue + alpha * 30, 58, 96, alpha * 0.18);
+      p.stroke(hue + alpha * 4, 48, 96, alpha * 0.18);
       p.strokeWeight(1 + alpha * 8);
       p.line(trail[i - 1].x, trail[i - 1].y, trail[i].x, trail[i].y);
     }
@@ -544,7 +544,7 @@
           life: p.random(54, 132),
           maxLife: 132,
           size: p.random(1.2, 4.8) + order * 0.14,
-          hue: hue + order * 9 + p.random(-14, 14),
+          hue: hue + order + p.random(-3, 4),
           sat: p.random(54, 84),
           bright: p.random(78, 100),
           force: p.random(0.5, 1.5),
@@ -560,7 +560,7 @@
           y: (indexTip.y + thumbTip.y) / 2,
           age: 0,
           life: 58,
-          hue: pinchDistance < pinchThreshold ? getHueFromHex("#ef5f44") : hue + 22,
+          hue: pinchDistance < pinchThreshold ? getHueFromHex("#e8eef0") : hue + 3,
           start: p.random(10, 28),
           weight: pinchDistance < pinchThreshold ? 2.2 : 1.5,
         });
@@ -581,7 +581,7 @@
           life: p.random(46, 100),
           maxLife: 100,
           size: p.random(0.8, 2.4),
-          hue: hue + p.random(-26, 38),
+          hue: hue + p.random(-3, 4),
           sat: p.random(48, 78),
           bright: p.random(74, 96),
           force: p.random(1.1, 2.2),
@@ -666,7 +666,7 @@
     const delta = max - min;
 
     if (delta === 0) {
-      return 190;
+      return 176;
     }
 
     let hue;
@@ -726,7 +726,7 @@
     points.forEach((point, index) => {
       const fingertip = [4, 8, 12, 16, 20].includes(index);
       context.beginPath();
-      context.fillStyle = fingertip ? "#ef5f44" : "#dbe8e5";
+      context.fillStyle = fingertip ? "#6ce5da" : "#dbe8e5";
       context.arc(point.x, point.y, fingertip ? 3.4 : 2.1, 0, Math.PI * 2);
       context.fill();
     });
@@ -752,7 +752,7 @@
     context.fillStyle = "#030607";
     context.fillRect(0, 0, width, height);
 
-    const colors = ["#6ce5da", "#12aaa3", "#ef5f44", "#f3af4b", "#e8eef0"];
+    const colors = ["#6ce5da", "#188f88", "#9fd8d4", "#e8eef0"];
     for (let layer = 0; layer < 34; layer += 1) {
       const color = colors[Math.floor(random() * colors.length)];
       context.beginPath();
