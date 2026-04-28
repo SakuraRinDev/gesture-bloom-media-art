@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gesture Bloom | MediaPipe + p5.js</title>
+    <meta
+      name="description"
+      content="MediaPipe Hands と p5.js で手の動きを光の粒子へ変換するインタラクティブ・メディアアート作品。"
+    />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script defer src="https://cdn.jsdelivr.net/npm/p5@1.9.4/lib/p5.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+    <script defer src="./app.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar" aria-label="作品ヘッダー">
+        <div class="brand">
+          <a class="brand-name" href="#artwork" aria-label="Gesture Bloom ホーム">Gesture Bloom</a>
+          <span class="brand-divider" aria-hidden="true"></span>
+          <span class="brand-tech">MediaPipe + p5.js</span>
+        </div>
+
+        <div class="system-readout" aria-label="システム状態">
+          <span class="readout-item">
+            <span>CAM</span>
+            <i id="camera-dot" class="status-dot idle" aria-hidden="true"></i>
+            <strong id="camera-state">待機中</strong>
+          </span>
+          <span class="readout-item">
+            <span>FPS</span>
+            <strong id="fps-state">--</strong>
+          </span>
+          <span class="readout-item">
+            <span>LANDMARKS</span>
+            <i id="landmark-dot" class="status-dot idle" aria-hidden="true"></i>
+            <strong id="landmark-state">0 pts</strong>
+          </span>
+        </div>
+
+        <nav class="utility-actions" aria-label="ユーティリティ">
+          <a class="icon-button" href="#details" aria-label="作品情報">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 8 4 12l4 4M16 8l4 4-4 4M14 5l-4 14" />
+            </svg>
+          </a>
+          <button class="icon-button" id="fullscreen-button" type="button" aria-label="全画面表示">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 3H3v5M16 3h5v5M21 16v5h-5M3 16v5h5" />
+            </svg>
+          </button>
+        </nav>
+      </header>
+
+      <main>
+        <section class="workbench" id="artwork" aria-label="Gesture Bloom 作品">
+          <div class="canvas-plane">
+            <div id="sketch-holder" class="sketch-holder" aria-label="手の動きで変化する p5.js アートキャンバス"></div>
+
+            <aside class="instruction-panel" aria-label="操作ヒント">
+              <canvas id="landmark-preview" width="112" height="144" aria-hidden="true"></canvas>
+              <div class="instruction-copy">
+                <h1>カメラの前で手を動かして描きます</h1>
+                <p><span class="legend teal"></span>指先を動かすと、粒子の軌跡が増幅されます</p>
+                <p><span class="legend coral"></span>親指と人差し指を近づけると、輪が広がります</p>
+                <p><span class="legend amber"></span>マウスやタッチでも同じ作品を操作できます</p>
+              </div>
+            </aside>
+          </div>
+
+          <aside class="control-rail" aria-label="作品コントロール">
+            <section class="control-section">
+              <h2>CAMERA</h2>
+              <div class="camera-line">
+                <span class="status-dot idle" id="panel-camera-dot" aria-hidden="true"></span>
+                <div>
+                  <strong id="panel-camera-state">カメラ待機中</strong>
+                  <small id="camera-detail">権限を許可すると手の追跡を開始します</small>
+                </div>
+              </div>
+            </section>
+
+            <section class="control-section">
+              <h2>MODE</h2>
+              <div class="segmented" role="group" aria-label="描画モード">
+                <button class="segment active" type="button" data-mode="draw">DRAW</button>
+                <button class="segment" type="button" data-mode="ring">RING</button>
+                <button class="segment" type="button" data-mode="flow">FLOW</button>
+              </div>
+            </section>
+
+            <section class="control-section">
+              <h2>COLOR</h2>
+              <div class="swatches" role="group" aria-label="色">
+                <button class="swatch active" type="button" data-color="#6ce5da" style="--swatch: #6ce5da" aria-label="シアン"></button>
+                <button class="swatch" type="button" data-color="#12aaa3" style="--swatch: #12aaa3" aria-label="ティール"></button>
+                <button class="swatch" type="button" data-color="#e8eef0" style="--swatch: #e8eef0" aria-label="白"></button>
+                <button class="swatch" type="button" data-color="#ef5f44" style="--swatch: #ef5f44" aria-label="コーラル"></button>
+                <button class="swatch" type="button" data-color="#f3af4b" style="--swatch: #f3af4b" aria-label="アンバー"></button>
+              </div>
+            </section>
+
+            <section class="control-section">
+              <div class="label-row">
+                <h2>DENSITY</h2>
+                <output id="density-output" for="density-range">62</output>
+              </div>
+              <input id="density-range" type="range" min="10" max="100" value="62" />
+              <div class="range-scale" aria-hidden="true">
+                <span>10</span>
+                <span>50</span>
+                <span>100</span>
+              </div>
+            </section>
+
+            <section class="control-section toggle-section">
+              <div>
+                <h2>TRAIL</h2>
+                <p>残像を残して流れる軌跡を描きます</p>
+              </div>
+              <label class="switch" aria-label="残像を切り替え">
+                <input id="trail-toggle" type="checkbox" checked />
+                <span></span>
+              </label>
+            </section>
+
+            <section class="control-section action-section">
+              <button class="command-button" type="button" id="clear-button">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
+                </svg>
+                CLEAR
+              </button>
+              <button class="command-button" type="button" id="save-button">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 7h4l2-2h4l2 2h4v12H4zM12 10.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z" />
+                </svg>
+                SAVE PNG
+              </button>
+              <small>ヒント: S キーでもスクリーンショットを保存できます</small>
+            </section>
+          </aside>
+        </section>
+
+        <section class="motion-stills" aria-label="保存されたモーションスチル">
+          <div class="section-heading">
+            <h2>SAVED MOTION STILLS <span>(3)</span></h2>
+            <a href="#details">すべて見る
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </a>
+          </div>
+          <div class="still-grid">
+            <figure class="still-card">
+              <canvas class="mini-still" width="520" height="220" data-seed="18"></canvas>
+              <figcaption>01</figcaption>
+            </figure>
+            <figure class="still-card">
+              <canvas class="mini-still" width="520" height="220" data-seed="46"></canvas>
+              <figcaption>02</figcaption>
+            </figure>
+            <figure class="still-card">
+              <canvas class="mini-still" width="520" height="220" data-seed="91"></canvas>
+              <figcaption>03</figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <section class="details-band" id="details" aria-label="作品情報">
+          <div>
+            <h2>Gesture Bloom は、手のランドマークを粒子の筆圧として扱うブラウザ作品です。</h2>
+            <p>
+              MediaPipe Hands が検出した 21 点の座標を p5.js のベクトル場へ流し込み、指先の速度、ピンチ距離、
+              手の開き具合で色、輪郭、残像の密度を変えます。カメラを使えない環境では、ポインター操作で同じ描画エンジンを試せます。
+            </p>
+          </div>
+          <ul>
+            <li><strong>Input</strong><span>Webcam / Pointer</span></li>
+            <li><strong>Engine</strong><span>MediaPipe Hands + p5.js</span></li>
+            <li><strong>Output</strong><span>Realtime Canvas / PNG</span></li>
+          </ul>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>
