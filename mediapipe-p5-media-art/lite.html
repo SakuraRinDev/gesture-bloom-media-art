@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gesture Bloom Lite | MediaPipe + p5.js</title>
+    <meta
+      name="description"
+      content="Gesture Bloom の軽量版。MediaPipe Hands と p5.js のまま、推論頻度と描画コストを抑えた実験版。"
+    />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+    <link rel="stylesheet" href="./lite.css" />
+    <script defer src="https://cdn.jsdelivr.net/npm/p5@1.9.4/lib/p5.min.js"></script>
+    <script defer>
+      if (window.p5) window.p5.disableFriendlyErrors = true;
+    </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+    <script defer src="./lite.js"></script>
+  </head>
+  <body>
+    <div class="lite-shell">
+      <header class="lite-topbar">
+        <div>
+          <a href="./index.html" class="brand">Gesture Bloom</a>
+          <span>Lite runtime</span>
+        </div>
+        <div class="readouts" aria-label="実行状態">
+          <strong id="lite-fps">-- FPS</strong>
+          <strong id="lite-particles">0 particles</strong>
+          <strong id="lite-camera">fallback</strong>
+        </div>
+      </header>
+
+      <main>
+        <section class="lite-stage" aria-label="Gesture Bloom Lite 作品">
+          <div id="lite-sketch" class="lite-sketch" aria-label="軽量版 p5.js アートキャンバス"></div>
+          <aside class="lite-panel" aria-label="軽量版コントロール">
+            <canvas id="lite-preview" width="92" height="118" aria-hidden="true"></canvas>
+            <div class="panel-copy">
+              <h1>軽量版: 手の輪郭だけで粒子を流す</h1>
+              <p>MediaPipe は 1 手・低解像度・最大 15fps 推論。描画は固定メモリの粒子プールで走ります。</p>
+            </div>
+            <div class="control-row" role="group" aria-label="描画モード">
+              <button class="active" type="button" data-lite-mode="trace">TRACE</button>
+              <button type="button" data-lite-mode="ring">RING</button>
+              <button type="button" data-lite-mode="flow">FLOW</button>
+            </div>
+            <label>
+              DENSITY
+              <input id="lite-density" type="range" min="8" max="56" value="28" />
+            </label>
+            <div class="swatches" role="group" aria-label="色">
+              <button class="active" type="button" data-lite-color="#6ce5da" style="--swatch: #6ce5da" aria-label="シアン"></button>
+              <button type="button" data-lite-color="#f3af4b" style="--swatch: #f3af4b" aria-label="アンバー"></button>
+              <button type="button" data-lite-color="#ef5f44" style="--swatch: #ef5f44" aria-label="コーラル"></button>
+            </div>
+            <div class="actions">
+              <button type="button" id="lite-clear">CLEAR</button>
+              <button type="button" id="lite-save">SAVE PNG</button>
+            </div>
+            <a class="original-link" href="./index.html">通常版を見る</a>
+          </aside>
+        </section>
+
+        <section class="lite-notes" aria-label="軽量化メモ">
+          <h2>Optimization Target</h2>
+          <p>
+            通常版の視覚密度を保ちつつ、推論・描画・メモリアロケーションを削っています。
+            特に 1 フレームごとのオブジェクト生成を止め、粒子数とカメラ入力を上限管理しています。
+          </p>
+          <ul>
+            <li><strong>Inference</strong><span>1280x720 / camera frame loop から 640x360 / 15fps throttle へ</span></li>
+            <li><strong>Particles</strong><span>可変 Object[] から TypedArray fixed pool へ</span></li>
+            <li><strong>Canvas</strong><span>devicePixelRatio capped から pixelDensity(1) / static grid cache へ</span></li>
+          </ul>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

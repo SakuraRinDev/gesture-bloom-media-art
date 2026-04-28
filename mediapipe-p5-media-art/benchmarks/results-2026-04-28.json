@@ -1,0 +1,65 @@
+{
+  "date": "2026-04-28",
+  "tool": "Playwright + Chrome DevTools Protocol Performance.getMetrics",
+  "viewport": "1512x810",
+  "durationMs": 10000,
+  "notes": [
+    "Both pages were loaded from http://localhost:4173.",
+    "The benchmark waited for the main p5 canvas before starting.",
+    "Pointer movement was simulated for 10 seconds.",
+    "The local benchmark did not use a stable physical webcam feed; MediaPipe inference reductions are documented separately from these rendering metrics."
+  ],
+  "cases": [
+    {
+      "name": "original",
+      "url": "http://localhost:4173/index.html",
+      "mainCanvasCssPx": "1191x757",
+      "mainCanvasBackingPx": "1191x757",
+      "taskDurationMs": 2884,
+      "scriptDurationMs": 1740,
+      "layoutDurationMs": 151.11,
+      "recalcStyleDurationMs": 28.84,
+      "jsHeapUsedMB": 5.77,
+      "jsHeapTotalMB": 9.34,
+      "canvasCount": 5,
+      "domElementCount": 132,
+      "cdpNodes": 376,
+      "jsEventListeners": 71,
+      "reportedFps": "59",
+      "cameraState": "カメラ準備中"
+    },
+    {
+      "name": "lite",
+      "url": "http://localhost:4173/lite.html",
+      "mainCanvasCssPx": "1187x757",
+      "mainCanvasBackingPx": "1187x757",
+      "taskDurationMs": 694,
+      "scriptDurationMs": 398,
+      "layoutDurationMs": 9.49,
+      "recalcStyleDurationMs": 2.04,
+      "jsHeapUsedMB": 4.56,
+      "jsHeapTotalMB": 5.84,
+      "canvasCount": 2,
+      "domElementCount": 60,
+      "cdpNodes": 179,
+      "jsEventListeners": 64,
+      "reportedFps": "30",
+      "cameraState": "fallback",
+      "activeParticles": 682,
+      "particleCapacity": 720,
+      "ringCapacity": 18
+    }
+  ],
+  "reductions": {
+    "taskDurationPct": 75.9,
+    "scriptDurationPct": 77.1,
+    "layoutDurationPct": 93.7,
+    "recalcStyleDurationPct": 92.9,
+    "jsHeapUsedPct": 21.0,
+    "jsHeapTotalPct": 37.5,
+    "canvasCountPct": 60.0,
+    "domElementCountPct": 54.5,
+    "cdpNodesPct": 52.4,
+    "jsEventListenersPct": 9.9
+  }
+}

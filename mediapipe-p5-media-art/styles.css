@@ -180,6 +180,31 @@ svg {
     color 180ms ease;
 }
 
+.version-link {
+  display: inline-flex;
+  min-width: 48px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: rgba(108, 229, 218, 0.06);
+  color: var(--teal);
+  font-size: 0.68rem;
+  font-weight: 780;
+  letter-spacing: 0.12em;
+  transition:
+    border-color 180ms ease,
+    background 180ms ease;
+}
+
+.version-link:hover,
+.version-link:focus-visible {
+  border-color: rgba(108, 229, 218, 0.74);
+  background: rgba(108, 229, 218, 0.12);
+  outline: none;
+}
+
 .icon-button:hover,
 .icon-button:focus-visible {
   border-color: rgba(108, 229, 218, 0.74);
